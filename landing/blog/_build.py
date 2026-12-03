@@ -1,5 +1,6 @@
 # Generiše statične blog stranice: python -I landing/blog/_build.py
 # Tekst izmenite ovde i ponovo pokrenite; ne menjajte generisane .html ručno.
+import json
 from html import escape
 from pathlib import Path
 
@@ -117,7 +118,15 @@ POSTS = [
 def nice(d):
   y, m, dd = map(int, d.split('-')); return f'{dd}. {MONTHS[m - 1]} {y}.'
 
-def page(title, desc, body, root='../'):
+# shortcut: adresa demo sajta na GitHub Pages; pri objavi na pravi domen promeniti ovde i u index.html (canonical, og, JSON-LD)
+SITE = 'https://clab-rs.github.io/fiziospinal/'
+ORG = {'@type': 'Physiotherapy', '@id': SITE + '#klinika', 'name': 'FizioSpinal', 'url': SITE}
+
+def ld(data):
+  return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', **data}, ensure_ascii=False) + '</script>'
+
+def page(title, desc, body, root='../', path='', image='rehab.jpg', og_type='website', schema=''):
+  url = SITE + path
   return f'''<!DOCTYPE html>
 <html lang="sr-Latn">
 <head>
@@ -125,6 +134,17 @@ def page(title, desc, body, root='../'):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
+<link rel="canonical" href="{url}">
+<meta name="theme-color" content="#1A9DB1">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="FizioSpinal Kikinda">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:title" content="{escape(title)}">
+<meta property="og:description" content="{escape(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}img/{image}">
+<meta name="twitter:card" content="summary_large_image">
+{schema}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -177,7 +197,8 @@ posts = sorted(POSTS, key=lambda p: p['date'], reverse=True)
 </div></section>
 <div class="wrap posts">
 {chr(10).join(card(p) for p in posts)}
-</div>'''), encoding='utf-8')
+</div>''', path='blog/', schema=ld({'@type': 'Blog', 'name': 'FizioSpinal blog', 'url': SITE + 'blog/', 'publisher': ORG,
+  'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': f"{SITE}blog/{p['slug']}.html", 'datePublished': p['date']} for p in posts]})), encoding='utf-8')
 
 for p in posts:
   others = [o for o in posts if o is not p][:3]
@@ -194,6 +215,19 @@ for p in posts:
   <div class="posts" style="padding-bottom:60px">
 {chr(10).join(card(o) for o in others)}
   </div>
-</div></section>'''), encoding='utf-8')
+</div></section>''', path=f"blog/{p['slug']}.html", image=p['img'], og_type='article', schema=ld({'@graph': [
+    {'@type': 'BlogPosting', 'headline': p['title'], 'description': p['excerpt'], 'image': SITE + 'img/' + p['img'],
+     'datePublished': p['date'], 'dateModified': p['date'], 'inLanguage': 'sr-Latn', 'url': f"{SITE}blog/{p['slug']}.html",
+     'mainEntityOfPage': f"{SITE}blog/{p['slug']}.html", 'author': ORG, 'publisher': {**ORG, 'logo': SITE + 'img/logo.png'}},
+    {'@type': 'BreadcrumbList', 'itemListElement': [
+      {'@type': 'ListItem', 'position': 1, 'name': 'Početna', 'item': SITE},
+      {'@type': 'ListItem', 'position': 2, 'name': 'Blog', 'item': SITE + 'blog/'},
+      {'@type': 'ListItem', 'position': 3, 'name': p['title']}]}]})), encoding='utf-8')
+
+# sitemap i robots (robots.txt važi tek na korenu domena, na github.io podfolderu ga pretraživači ne čitaju)
+urls = [(SITE, posts[0]['date']), (SITE + 'blog/', posts[0]['date'])] + [(f"{SITE}blog/{p['slug']}.html", p['date']) for p in posts]
+(OUT.parent / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  + ''.join(f'  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) + '</urlset>\n', encoding='utf-8')
+(OUT.parent / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n', encoding='utf-8')
 
 print('blog:', len(posts), 'tekstova')
