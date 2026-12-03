@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FizioSpinal Kikinda · Fizikalna terapija i rehabilitacija · Online zakazivanje</title>
+<meta name="description" content="Ambulanta za fizikalnu medicinu i rehabilitaciju u Kikindi. Shockwave, Indiba TECAR, manualna terapija, ultrazvučna dijagnostika. Zakažite termin online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+<link rel="stylesheet" href="site.css">
+<link rel="icon" href="img/favicon.png">
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="mark" href="#"><img class="logo-l" src="img/logo.png" alt="FizioSpinal" width="176" height="40"><img class="logo-d" src="img/logo-dark.png" alt="FizioSpinal" width="176" height="40"></a>
+    <nav>
+      <a href="#usluge">Usluge</a>
+      <a href="#tim">Tim</a>
+      <a href="#prvi-dolazak">Prvi dolazak</a>
+      <a href="#kontakt">Kontakt</a>
+      <a href="blog/">Blog</a>
+      <button class="theme" type="button" aria-label="Promeni temu" onclick="const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.theme=t"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="btn" type="button" data-open>Zakaži termin</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1><span class="l"><span>Vratite</span></span><span class="l"><span>pokret,</span></span><span class="l"><span>bez bola.</span></span></h1>
+        <p class="lead">Rehabilitacija posle povreda, shockwave, Indiba TECAR i manualna terapija. Slobodan termin vidite i zakazujete odmah, bez poziva.</p>
+        <div class="cta">
+          <button class="btn" type="button" data-open>Zakaži termin <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="hero-media">
+        <div class="ph"><img src="img/rehab.jpg" alt="Fizioterapeutkinja vodi vežbu sa elastičnom trakom" width="1080" height="710"></div>
+        <div class="chip b"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><b>08–20h</b><span>pon–pet · sub do 13h</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="reveal">
+        <h2>Termin za<br>jedan minut.</h2>
+      </div>
+      <div class="next reveal" style="--d:.15s">
+        <small>Prvi slobodan termin</small>
+        <b id="next-slot">…</b>
+        <button class="btn" type="button" data-open>Rezerviši</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="usluge">
+    <div class="wrap">
+      <div class="svc-head">
+        <div class="reveal">
+          <h2>Šta radimo.</h2>
+        </div>
+        <p class="intro reveal" style="--d:.1s">Svaki tretman počinje procenom. Plan prilagođavamo povredi i onome čemu želite da se vratite: poslu, treningu ili šetnji bez bola.</p>
+      </div>
+      <ol class="svc" id="svc-list"></ol>
+      <div class="gallery">
+        <figure class="reveal"><img src="img/cupping.jpg" alt="Cupping terapija na leđima" loading="lazy" width="1200" height="622"><figcaption>Cupping</figcaption></figure>
+        <figure class="reveal" style="--d:.1s"><img src="img/masaza.jpg" alt="Manualna terapija ramena i vrata" loading="lazy" width="1080" height="1000"><figcaption>Manualna terapija</figcaption></figure>
+        <figure class="reveal" style="--d:.2s"><img src="img/shockwave.jpg" alt="Shockwave aparat tokom tretmana" loading="lazy" width="1080" height="1000"><figcaption>Shockwave</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec team" id="tim">
+    <div class="wrap">
+      <div class="svc-head">
+        <h2 class="reveal">Naš tim.</h2>
+        <p class="intro reveal" style="--d:.1s">Sve procedure izvode fizioterapeuti sa iskustvom u oporavku posle povreda. Isti terapeut vodi vas od prvog pregleda do poslednjeg tretmana.</p>
+      </div>
+      <ul class="members">
+        <li class="member reveal" style="--d:0.00s">
+          <div class="mph"><img src="img/terapeut.jpg" alt="" loading="lazy" style="object-position:45% 30%"></div>
+          <h3>Ime i prezime</h3>
+          <p class="role">Fizioterapeut</p>
+          <p class="focus">Sportske povrede, ultrazvučna dijagnostika, Indiba TECAR</p>
+        </li>
+        <li class="member reveal" style="--d:0.08s">
+          <div class="mph"><img src="img/tim-rehab.jpg" alt="" loading="lazy" style="object-position:50% 20%"></div>
+          <h3>Ime i prezime</h3>
+          <p class="role">Fizioterapeut</p>
+          <p class="focus">Rehabilitacija posle povreda, elektroterapija</p>
+        </li>
+        <li class="member reveal" style="--d:0.16s">
+          <div class="mph"><img src="img/tim-shockwave.jpg" alt="" loading="lazy" style="object-position:60% 40%"></div>
+          <h3>Ime i prezime</h3>
+          <p class="role">Fizioterapeut</p>
+          <p class="focus">Shockwave terapija, bolna stanja tetiva</p>
+        </li>
+        <li class="member reveal" style="--d:0.24s">
+          <div class="mph"><img src="img/masaza.jpg" alt="" loading="lazy" style="object-position:50% 40%"></div>
+          <h3>Ime i prezime</h3>
+          <p class="role">Terapeut za manualnu terapiju</p>
+          <p class="focus">Masaža, manualna terapija, cupping</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="split" id="prvi-dolazak">
+    <div class="media"><img src="img/elektro.jpg" alt="Pacijent na elektroterapiji kolena" loading="lazy" width="1080" height="900" data-parallax></div>
+    <div class="txt">
+      <h2 class="reveal">Prvo nađemo uzrok.</h2>
+      <p class="intro reveal">Muskuloskeletnim ultrazvukom precizno lociramo povredu i kasnije pratimo kako tkivo reaguje na terapiju. Bezbolno i neinvazivno.</p>
+      <ol class="steps">
+        <li class="reveal"><div><b>Razgovor i pregled</b><span>Šta boli, od kada i šta vam otežava.</span></div></li>
+        <li class="reveal" style="--d:.1s"><div><b>Ultrazvuk po potrebi</b><span>Vidimo stanje tetiva, mišića i zglobova.</span></div></li>
+        <li class="reveal" style="--d:.2s"><div><b>Plan terapije</b><span>Broj tretmana i vežbe za kod kuće.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="visit" id="kontakt">
+    <iframe title="Mapa: Oslobođenja 10, Kikinda" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      src="https://www.google.com/maps?q=Oslobo%C4%91enja+10,+Kikinda&z=16&output=embed"></iframe>
+    <div class="wrap">
+      <div class="visit-card reveal">
+        <h2>Gde smo.</h2>
+        <dl class="info">
+          <div><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></i><span><dt>Adresa</dt><dd>Oslobođenja 10<small>Kikinda</small></dd></span></div>
+          <div><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span><dt>Radno vreme</dt><dd>Pon–pet 08:00–20:00<small>Subota 08:00–13:00 · nedelja zatvoreno</small></dd></span></div>
+          <div><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg></i><span><dt>Telefon</dt><dd><a href="tel:+38166222899">066 222 899</a><small><a href="tel:+381644162875">064 416 2875</a></small></dd></span></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="sheet" id="drawer" aria-labelledby="bk-title">
+  <button class="x" type="button" id="close" aria-label="Zatvori"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="bk-form-wrap">
+    <header class="sh-head">
+      <h3 id="bk-title">Kada vam odgovara?</h3>
+      <p class="live" id="bk-sub">Slobodni termini uživo · Oslobođenja 10, Kikinda</p>
+    </header>
+    <form id="bk" novalidate>
+      <div class="sh-body" id="step-pick">
+        <p class="label" id="svc-label">Usluga</p>
+        <div class="chips" id="services" role="radiogroup" aria-labelledby="svc-label"></div>
+        <p class="label" id="day-label">Dan</p>
+        <div class="strip" id="days" role="group" aria-labelledby="day-label"></div>
+        <div id="times" aria-live="polite"><p class="note">Učitavam slobodne termine…</p></div>
+      </div>
+      <div class="sh-body" id="step-form" hidden>
+        <button type="button" class="link" id="back">← Promeni vreme</button>
+        <p class="when" id="pick"></p>
+        <label class="field"><span>Ime i prezime</span><input id="f-name" autocomplete="name" maxlength="80" required></label>
+        <label class="field"><span>Telefon</span><input id="f-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="06x xxx xxxx" required></label>
+        <label class="field"><span>Napomena (opciono)</span><textarea id="f-notes" rows="3" maxlength="300" placeholder="Npr. bol u ramenu posle treninga"></textarea></label>
+      </div>
+      <p class="error" id="err" role="alert" hidden></p>
+      <footer class="sh-foot">
+        <p class="sum" id="sum" aria-live="polite">Izaberite dan i vreme</p>
+        <button class="btn" id="next" type="button" disabled>Nastavi</button>
+        <button class="btn" id="submit" type="submit" hidden>Potvrdi termin</button>
+      </footer>
+    </form>
+  </div>
+  <div class="done" id="done" hidden tabindex="-1">
+    <div class="check"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3>Termin je zakazan</h3>
+    <dl id="done-dl"></dl>
+    <p class="live" style="display:block">Ako ne možete da dođete, javite nam se na <a href="tel:+38166222899">066 222 899</a>.</p>
+    <button class="btn" id="again" type="button">Zakaži još jedan termin</button>
+  </div>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <p class="big" aria-hidden="true">Fizio<span>Spinal</span></p>
+    <div class="row"><span>Ambulanta za fizikalnu medicinu i rehabilitaciju · Oslobođenja 10, Kikinda</span><a href="https://www.instagram.com/fizio.spinal/">Instagram</a></div>
+  </div>
+</footer>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import { getFirestore, collection, query, where, getDocs, getDoc, doc, onSnapshot, writeBatch, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import { freeSlots, ymd, isoDay } from './slots.js';
+
+// Chronos (univerzalno-zakazivanje). Isti landing radi za bilo koju radnju: ?tenantId=<id>
+const TENANT = new URLSearchParams(location.search).get('tenantId') || 'A8iYfDQST6UW59QbSpBR';
+const PHONE = '066 222 899';
+// Mockup za prikaz klijentu: izmišljeni termini, ništa se ne čita ni ne upisuje u Chronos.
+// Pravo zakazivanje u Chronos se uključuje sa ?live (pre objave na pravom domenu prebaciti na live kao podrazumevano).
+const DEMO = !new URLSearchParams(location.search).has('live');
+const DEMO_ROOMS = [{ id: 'demo', order: 0, workStart: '08:00', workEnd: '20:00', slotSizeMin: 30 }];
+const demoAppts = key => Array.from({ length: 24 }, (_, i) => i)
+  .filter(i => (Number(key.slice(-2)) * 7 + i * 13) % 4 === 0) // stabilno "zauzeto" po danu
+  .map(i => ({ room_id: 'demo', time_slot: `${String(8 + (i >> 1)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`, duration: 30 }));
+// shortcut: Chronos nema radno vreme po danu, pa je subota skraćena ovde; prebaciti u Chronos kad dobije podešavanje po danu
+const DAY_END_CAP = { 6: '13:00' };
+const DEFAULT_SERVICES = ['Prvi pregled', 'Rehabilitacija', 'Shockwave', 'Indiba TECAR', 'Masaža', 'Cupping', 'Elektroterapija', 'Ultrazvuk'];
+const SERVICES_INFO = [
+  ['Rehabilitacija posle povreda', 'Fizikalna terapija, vežbe snage i plan oporavka prema povredi i cilju.'],
+  ['Shockwave (AWT)', 'Radijalni udarni talasi. Smanjuju bol i kalcifikate, ubrzavaju regeneraciju tkiva.'],
+  ['Indiba TECAR', 'Manualna terapija uz Indiba tehnologiju za sportske povrede, upale i reumatska stanja.'],
+  ['Manualna terapija i masaža', 'Oslobađanje napetosti u mišićima i zglobovima, bolja pokretljivost.'],
+  ['Cupping', 'Miofascijalna dekompresija. Cirkulacija, limfna drenaža, oporavak posle treninga.'],
+  ['Elektroterapija', 'Interferentne struje sa dubinskim efektom: bol, otok, zarastanje posle preloma.'],
+  ['Ultrazvučna dijagnostika', 'Precizno lociranje problema i praćenje efekta terapije.'],
+];
+const DAYS = ['Ned', 'Pon', 'Uto', 'Sre', 'Čet', 'Pet', 'Sub'];
+const DAYS_LONG = ['nedelja', 'ponedeljak', 'utorak', 'sreda', 'četvrtak', 'petak', 'subota'];
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'avg', 'sep', 'okt', 'nov', 'dec'];
+
+const db = getFirestore(initializeApp({
+  apiKey: 'AIzaSyB4ucRNsnyyyH7mTbTcmZH-G1_EQWcRQUg',
+  authDomain: 'univerzalno-zakazivanje.firebaseapp.com',
+  projectId: 'univerzalno-zakazivanje',
+  storageBucket: 'univerzalno-zakazivanje.firebasestorage.app',
+  messagingSenderId: '465729216678',
+  appId: '1:465729216678:web:e3447e186d1c4ab4345467',
+}));
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const state = { tenant: {}, rooms: [], appts: [], date: null, slot: null, unsub: null };
+const parseDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const human = s => { const d = parseDate(s); return `${DAYS_LONG[d.getDay()]}, ${d.getDate()}. ${MONTHS[d.getMonth()]}`; };
+
+// Usluge na stranici + "Zakaži" prečice
+SERVICES_INFO.forEach(([title, desc], i) => {
+  $('svc-list').append(el('li', {},
+    el('span', { className: 'n', textContent: String(i + 1).padStart(2, '0') }),
+    el('h3', { textContent: title }),
+    el('p', { textContent: desc })));
+});
+
+function renderServices(names) {
+  $('services').replaceChildren(...names.map((n, i) =>
+    el('label', {}, el('input', { type: 'radio', name: 'svc', value: n, checked: i === 0 }), el('span', { textContent: n }))));
+}
+
+function workingDays() { return state.tenant.workingDays?.length ? state.tenant.workingDays : [1, 2, 3, 4, 5, 6]; }
+
+// Narednih n radnih dana (traka dana; Firestore "in" prima najviše 30)
+function upcomingDays(n = 12) {
+  const out = [], d = new Date();
+  for (let i = 0; out.length < n && i < 60; i++, d.setDate(d.getDate() + 1)) if (workingDays().includes(isoDay(d))) out.push(ymd(d));
+  return out;
+}
+const STRIP_DAYS = 24;
+
+function loadDays() {
+  state.unsub?.(); state.unsub = null;
+  const keys = upcomingDays(STRIP_DAYS);
+  const done = () => {
+    if (!state.date || !slotsFor(state.date).length) { state.date = keys.find(k => slotsFor(k).length) || null; state.slot = null; }
+    renderDays(); renderTimes(); updateSum();
+  };
+  if (DEMO) { state.appts = keys.flatMap(k => demoAppts(k).map(a => ({ ...a, date: k }))); return done(); }
+  state.unsub = onSnapshot(
+    query(collection(db, 'appointments'), where('tenantId', '==', TENANT), where('date', 'in', keys)),
+    snap => { state.appts = snap.docs.map(x => x.data()); done(); },
+    () => showClosed('Trenutno ne možemo da učitamo raspored.'));
+}
+
+function slotsFor(key) {
+  return freeSlots({ rooms: state.rooms, appts: state.appts.filter(a => a.date === key), date: key, now: new Date(), endCap: DAY_END_CAP[isoDay(parseDate(key))] });
+}
+
+const plural = n => n % 10 === 1 && n % 100 !== 11 ? 'termin' : 'termina';
+function renderDays() {
+  $('days').replaceChildren(...upcomingDays(STRIP_DAYS).map((key, i) => {
+    const d = parseDate(key), n = slotsFor(key).length;
+    return el('button', {
+      type: 'button', className: 'day', disabled: !n, ariaPressed: String(key === state.date),
+      ariaLabel: `${human(key)}, ${n ? `${n} ${plural(n)}` : 'popunjeno'}`,
+      onclick: () => { state.date = key; state.slot = null; renderDays(); renderTimes(); updateSum(); },
+    }, el('small', { textContent: DAYS[d.getDay()] + (i === 0 || d.getDate() === 1 ? ` · ${MONTHS[d.getMonth()]}` : '') }),
+       el('b', { textContent: d.getDate() }), el('i', { textContent: n ? `${n} ${plural(n)}` : 'popunjeno' }));
+  }));
+}
+
+const PARTS = [['Pre podne', 0, 12], ['Posle podne', 12, 16], ['Uveče', 16, 24]];
+function renderTimes() {
+  if (!state.date) {
+    $('times').replaceChildren(el('p', { className: 'note' }, 'Nema slobodnih termina u naredne četiri nedelje. Pozovite ',
+      el('a', { href: 'tel:+38166222899', textContent: PHONE }), '.'));
+    return;
+  }
+  const slots = slotsFor(state.date);
+  $('times').replaceChildren(...PARTS.flatMap(([name, from, to]) => {
+    const list = slots.filter(s => +s.time.slice(0, 2) >= from && +s.time.slice(0, 2) < to);
+    return list.length ? [el('section', { className: 'part' },
+      el('h4', {}, name, el('span', { textContent: `${list.length} ${plural(list.length)}` })),
+      el('div', { className: 'slot-list' }, ...list.map((s, i) => el('button', {
+        type: 'button', className: 'slot', textContent: s.time, style: `animation-delay:${i * 0.02}s`,
+        ariaPressed: String(state.slot?.time === s.time && state.slot?.roomId === s.roomId),
+        onclick: () => { state.slot = s; renderTimes(); updateSum(); },
+      }))))] : [];
+  }));
+}
+
+const service = () => document.querySelector('input[name=svc]:checked')?.value || 'Terapija';
+function updateSum() {
+  const s = state.slot;
+  $('sum').replaceChildren(...(s ? [el('b', { textContent: `${DAYS[parseDate(state.date).getDay()]} ${parseDate(state.date).getDate()}. ${MONTHS[parseDate(state.date).getMonth()]} · ${s.time}` }), `${service()} · ${s.duration} min`] : ['Izaberite dan i vreme']));
+  $('next').disabled = !s;
+}
+
+function showForm() {
+  $('pick').textContent = `${human(state.date)} u ${state.slot.time}`;
+  $('step-pick').hidden = true; $('step-form').hidden = false; $('next').hidden = true; $('submit').hidden = false; showErr('');
+  $('f-name').focus();
+}
+function showPick() { $('step-form').hidden = true; $('step-pick').hidden = false; $('submit').hidden = true; $('next').hidden = false; }
+$('back').addEventListener('click', showPick);
+$('next').addEventListener('click', showForm);
+$('services').addEventListener('change', updateSum);
+
+function showClosed(msg) {
+  $('bk').replaceChildren(el('p', { className: 'note' }, `${msg} Zakažite pozivom na `,
+    el('a', { href: 'tel:+38166222899', textContent: PHONE }), '.'));
+}
+
+function showErr(msg) { $('err').textContent = msg; $('err').hidden = !msg; }
+
+const smsDate = s => { const d = parseDate(s); return `${DAYS_LONG[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`; };
+
+$('bk').addEventListener('submit', async e => {
+  e.preventDefault();
+  showErr('');
+  const name = $('f-name').value.trim().replace(/\s+/g, ' ');
+  const phone = $('f-phone').value.trim();
+  const digits = phone.replace(/[^\d]/g, '');
+  if (!state.slot) return showErr('Izaberite vreme termina.');
+  if (name.length < 3) { $('f-name').focus(); return showErr('Upišite ime i prezime.'); }
+  if (!/^[+\d][\d\s/-]*$/.test(phone) || digits.length < 8 || digits.length > 15) { $('f-phone').focus(); return showErr('Upišite ispravan broj telefona, npr. 066 222 899.'); }
+
+  const { time, roomId, duration } = state.slot;
+  const svcName = service();
+  const room = state.rooms.find(r => r.id === roomId);
+  $('submit').disabled = true; $('submit').textContent = 'Šaljem…';
+  try {
+    if (DEMO) await new Promise(r => setTimeout(r, 700));
+    else {
+      // Ista provera kao Chronos addAppointment: neko je možda zauzeo termin u međuvremenu
+      const fresh = await getDocs(query(collection(db, 'appointments'),
+        where('tenantId', '==', TENANT), where('room_id', '==', roomId), where('date', '==', state.date)));
+      state.appts = [...state.appts.filter(a => !(a.room_id === roomId && a.date === state.date)), ...fresh.docs.map(x => x.data())];
+      if (!slotsFor(state.date).some(s => s.time === time && s.roomId === roomId)) {
+        state.slot = null; showPick(); renderDays(); renderTimes(); updateSum();
+        return showErr('Ovaj termin je upravo zauzet. Izaberite drugo vreme.');
+      }
+      const batch = writeBatch(db);
+      batch.set(doc(collection(db, 'appointments')), {
+        tenantId: TENANT, room_id: roomId, doctor_id: '', date: state.date, time_slot: time, duration,
+        patient_name: name, patient_phone: phone, notes: $('f-notes').value.trim(),
+        service_type: svcName, created_by: 'public_client', color: '0xFF3B82F6',
+        participants: [], no_show: false, arrived: false, is_group: false,
+      });
+      // SMS red za lokalni gateway, isti tekstovi kao u Chronos aplikaciji
+      if (state.tenant.smsEnabled === true) {
+        const tName = state.tenant.name || 'Chronos';
+        const svc = svcName !== 'Terapija' ? ` za ${svcName}` : '';
+        const sms = (to, text) => batch.set(doc(collection(db, 'sms_messages')),
+          { tenantId: TENANT, phone: to.replace(/[^\d+]/g, ''), text, status: 'pending', createdAt: serverTimestamp() });
+        if (room?.smsEnabled !== false) sms(phone, `Poštovani, Vaš termin${svc} je zakazan za ${smsDate(state.date)} u ${time}h. Vidimo se!\n${tName}`);
+        const owner = (state.tenant.notifyPhone || '').trim();
+        if (owner) sms(owner, `Novo online zakazivanje: ${name}, ${phone}, ${smsDate(state.date)} u ${time}h.`);
+      }
+      await batch.commit();
+    }
+    $('done-dl').replaceChildren(
+      el('dt', { textContent: 'Kada' }), el('dd', { textContent: `${human(state.date)} u ${time}` }),
+      el('dt', { textContent: 'Usluga' }), el('dd', { textContent: svcName }),
+      el('dt', { textContent: 'Gde' }), el('dd', { textContent: 'Oslobođenja 10, Kikinda' }));
+    $('bk-form-wrap').hidden = true; $('done').hidden = false; $('done').focus();
+  } catch (err) {
+    console.error(err);
+    showErr(`Zakazivanje nije uspelo. Pokušajte ponovo ili pozovite ${PHONE}.`);
+  } finally {
+    $('submit').textContent = 'Potvrdi termin'; $('submit').disabled = false;
+  }
+});
+
+$('again').addEventListener('click', () => {
+  $('done').hidden = true; $('bk-form-wrap').hidden = false;
+  $('f-notes').value = ''; state.slot = null; showPick(); renderDays(); renderTimes(); updateSum();
+});
+
+// Izgled: panel za zakazivanje, animacije pri skrolu
+const drawer = $('drawer');
+let opener = null;
+document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { opener = b; drawer.showModal(); }));
+$('close').addEventListener('click', () => drawer.close());
+drawer.addEventListener('click', e => { if (e.target === drawer) drawer.close(); }); // klik na zatamnjenu pozadinu
+drawer.addEventListener('close', () => opener?.focus());
+if (location.hash === '#zakazi') drawer.showModal();
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal, .svc li').forEach((n, i) => {
+  if (n.matches('.svc li')) { n.classList.add('reveal'); n.style.setProperty('--d', `${(i % 3) * .08}s`); }
+  io.observe(n);
+});
+const par = document.querySelector('[data-parallax]');
+const onScroll = () => {
+  $('nav').classList.toggle('solid', scrollY > 30);
+  if (par && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const r = par.parentElement.getBoundingClientRect();
+    par.style.transform = `translateY(${(r.top / innerHeight) * -60 - 40}px)`;
+  }
+};
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+// "Prvi slobodan termin" u traci: prvi dan koji ima slobodno vreme
+async function showNextSlot(days) {
+  const today = ymd(new Date()), tomorrow = ymd(new Date(Date.now() + 864e5));
+  for (const k of days) {
+    const appts = DEMO ? demoAppts(k)
+      : (await getDocs(query(collection(db, 'appointments'), where('tenantId', '==', TENANT), where('date', '==', k)))).docs.map(x => x.data());
+    const s = freeSlots({ rooms: state.rooms, appts, date: k, now: new Date(), endCap: DAY_END_CAP[isoDay(parseDate(k))] })[0];
+    if (s) { $('next-slot').textContent = `${k === today ? 'Danas' : k === tomorrow ? 'Sutra' : human(k)} u ${s.time}`; return; }
+  }
+  $('next-slot').textContent = `Pozovite ${PHONE}`;
+}
+
+// Start: radnja, radilišta, usluge
+if (DEMO) {
+  state.rooms = DEMO_ROOMS;
+  renderServices(DEFAULT_SERVICES);
+  loadDays();
+  showNextSlot(upcomingDays());
+} else try {
+  const [tSnap, rSnap, sSnap] = await Promise.all([
+    getDoc(doc(db, 'tenants', TENANT)),
+    getDocs(query(collection(db, 'rooms'), where('tenantId', '==', TENANT))),
+    getDocs(query(collection(db, 'service_types'), where('tenantId', '==', TENANT))),
+  ]);
+  state.tenant = tSnap.data() || {};
+  state.rooms = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const svcNames = sSnap.docs.map(d => d.data().name).filter(Boolean);
+  renderServices(svcNames.length ? svcNames : DEFAULT_SERVICES);
+  if (!tSnap.exists() || state.tenant.bookingType !== 'open') { showClosed('Online zakazivanje trenutno nije uključeno.'); $('next-slot').textContent = PHONE; }
+  else if (!state.rooms.length) { showClosed('Raspored još nije podešen.'); $('next-slot').textContent = PHONE; }
+  else {
+    loadDays();
+    showNextSlot(upcomingDays()).catch(() => { $('next-slot').textContent = PHONE; });
+  }
+} catch (err) {
+  console.error(err);
+  showClosed('Trenutno ne možemo da učitamo raspored.');
+  $('next-slot').textContent = PHONE;
+}
+</script>
+</body>
+</html>
