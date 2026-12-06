@@ -65,23 +65,20 @@ Rizik za klijente (postoji od ranije, landing ga ne uvodi): svako ko zna `tenant
 
 Provera i upis nisu atomski (upit je van transakcije), pa dva istovremena klijenta teoretski mogu da uzmu isti slot.
 
-## Landing koji piše u Chronos (primer: `landing/` u ovom repou)
+## Landing koji piše u Chronos (primer: `landing/` u ovom repou; izmenjeno 6.12.2026)
 Čist HTML i JS, bez build koraka. Firebase JS SDK se učitava sa CDN-a (`firebasejs/11.0.2`).
-- `landing/slots.js`: računa slobodne termine po istim pravilima kao Chronos (radno vreme, pauza, `slotSizeMin`, `bookingLimit*`, bez prošlog vremena). Slot je slobodan kada se ni sa jednim terminom u tom radilištu ne preklapa (strože od Chronosovog limita od 4). Za isto vreme dobija ga radilište sa manjim `order`; klijent radilište ne bira.
-- `landing/slots.test.mjs`: pokreće se sa `node landing/slots.test.mjs`.
-- `landing/index.html`: `TENANT` se uzima iz `?tenantId=`, a podrazumevana vrednost je FizioSpinal. Isti fajl radi za bilo koju radnju, samo se promeni tekst i slike.
-  - Termini dana se prate uživo (`onSnapshot`). Pre upisa se ponovo čita zauzetost tog radilišta, a upis ide u `writeBatch` (termin + SMS isto kao u Chronosu).
-  - `duration` = `slotSizeMin` radilišta (kao javni dijalog u Chronosu); `service_type` = izabrana usluga.
-  - Lista usluga se uzima iz `service_types` radnje, a ako ih nema, iz `DEFAULT_SERVICES`.
-  - Ako `bookingType !== 'open'`, umesto forme se prikazuje poziv na telefon.
-  - Zakazivanje je bočni panel (`<dialog id="drawer" class="sheet">`, na telefonu panel odozdo): usluga, traka narednih 24 radna dana sa brojem slobodnih termina, vremena po delu dana, sažetak i dugme „Nastavi“ dole, pa forma. Za svih 24 dana se jednom slušaju termini (`date in [dani]`, najviše 30). Panel otvaraju dugmad sa `data-open` (nav, hero, traka). Traka na stranici prikazuje „Prvi slobodan termin“ (`showNextSlot`: čita dan po dan dok ne nađe slobodno).
-  - **Trenutno je mockup podrazumevan:** bez parametra stranica prikazuje izmišljene termine i ništa ne čita ni ne upisuje. Pravo zakazivanje u Chronos radi samo sa `?live` u URL-u. Pre objave na pravom domenu promeniti `DEMO` u `index.html` tako da live bude podrazumevan.
-  - `DAY_END_CAP` skraćuje subotu na 13:00, jer Chronos nema radno vreme po danu.
+**Pravila su se promenila:** sajt više ne sme da čita `appointments` niti da upisuje termin po slobodnoj volji. Javno se zakazuje samo **Chronos online termin** (`online_slots`, `status: 'free'`), koje radnja otvara u Chronos aplikaciji. Isto radi i Chronos widget (`https://chronos-app.vmcreate.rs/widget.js`, `data-radnja`, opciono `data-boja`, `data-font`, `data-izbor`, `data-napomena`).
+- `landing/index.html`: sopstveni dizajn (bočni panel), a podaci su iz Chronos-a. `TENANT` se uzima iz `?tenantId=`, a podrazumevana vrednost je FizioSpinal.
+  - Slobodni termini se prate uživo (`onSnapshot` na `online_slots` za radnju sa `status == 'free'`). Za isto vreme u više radilišta nudi se jedan (radilište sa manjim `order`).
+  - Upis je `writeBatch` kao u widgetu: `online_slots/{id}` prelazi u `booked` + `appointment_id`, i nastaje `appointments/{id}` sa tačno onim poljima koja pravila (`isOnlineBooking`) dozvoljavaju (bez `color`). `service_type` i `duration` moraju biti isti kao na online terminu. Ako je termin u međuvremenu zauzet, pravila odbiju upis (`permission-denied`).
+  - Usluga izabrana na sajtu (`DEFAULT_SERVICES`, Chronos `service_types` se ne koriste) i napomena klijenta idu u `notes` („Shockwave — bol u ramenu“, najviše 500 znakova, nikad `[BLOKIRANO]`).
+  - SMS (kad je uključen): `sms_messages` mora imati `appointment_id` tog termina i broj klijenta ili `notifyPhone`.
+  - Mockup (`DEMO`) i `slots.js` su uklonjeni.
 
 ### Nova radnja, nov landing: kratka lista
 1. U Chronosu napraviti radnju i radilišta. `tenantId` se čita iz `tenants` (javno čitljivo; REST: `GET https://firestore.googleapis.com/v1/projects/univerzalno-zakazivanje/databases/(default)/documents/tenants?key=<apiKey>`).
 2. U adminu uključiti javno zakazivanje (`bookingType: 'open'`) i proveriti `workingDays`.
-3. Kopirati `landing/`, zameniti podrazumevani `TENANT`, tekstove, slike, `PHONE` i `DAY_END_CAP`.
+3. U Chronos aplikaciji otvoriti online termine. Kopirati `landing/` i zameniti podrazumevani `TENANT`, tekstove, slike i `PHONE`. Ili samo ugraditi widget.
 4. Lokalni test: `python -m http.server` u folderu (moduli ne rade preko `file://`). Bez `?tenantId=` stranica gađa pravu radnju, pa probni termin posle testa obrisati u Chronosu.
 
 ## FizioSpinal (stanje 3.12.2026)

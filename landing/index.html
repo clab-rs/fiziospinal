@@ -225,20 +225,10 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import { getFirestore, collection, query, where, getDocs, getDoc, doc, onSnapshot, writeBatch, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-import { freeSlots, ymd, isoDay } from './slots.js';
 
 // Chronos (univerzalno-zakazivanje). Isti landing radi za bilo koju radnju: ?tenantId=<id>
 const TENANT = new URLSearchParams(location.search).get('tenantId') || 'A8iYfDQST6UW59QbSpBR';
 const PHONE = '066 222 899';
-// Mockup za prikaz klijentu: izmišljeni termini, ništa se ne čita ni ne upisuje u Chronos.
-// Pravo zakazivanje u Chronos se uključuje sa ?live (pre objave na pravom domenu prebaciti na live kao podrazumevano).
-const DEMO = !new URLSearchParams(location.search).has('live');
-const DEMO_ROOMS = [{ id: 'demo', order: 0, workStart: '08:00', workEnd: '20:00', slotSizeMin: 30 }];
-const demoAppts = key => Array.from({ length: 24 }, (_, i) => i)
-  .filter(i => (Number(key.slice(-2)) * 7 + i * 13) % 4 === 0) // stabilno "zauzeto" po danu
-  .map(i => ({ room_id: 'demo', time_slot: `${String(8 + (i >> 1)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`, duration: 30 }));
-// shortcut: Chronos nema radno vreme po danu, pa je subota skraćena ovde; prebaciti u Chronos kad dobije podešavanje po danu
-const DAY_END_CAP = { 6: '13:00' };
 const DEFAULT_SERVICES = ['Prvi pregled', 'Rehabilitacija', 'Shockwave', 'Indiba TECAR', 'Masaža', 'Cupping', 'Elektroterapija', 'Ultrazvuk'];
 const SERVICES_INFO = [
   ['Rehabilitacija posle povreda', 'Fizikalna terapija, vežbe snage i plan oporavka prema povredi i cilju.'],
@@ -264,7 +254,9 @@ const db = getFirestore(initializeApp({
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const state = { tenant: {}, rooms: [], appts: [], date: null, slot: null, unsub: null };
+const state = { tenant: {}, rooms: [], slots: [], date: null, slot: null, unsub: null };
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const isoDay = d => d.getDay() || 7;
 const parseDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const human = s => { const d = parseDate(s); return `${DAYS_LONG[d.getDay()]}, ${d.getDate()}. ${MONTHS[d.getMonth()]}`; };
 
@@ -291,22 +283,31 @@ function upcomingDays(n = 12) {
 }
 const STRIP_DAYS = 24;
 
+// Slobodni termini su Chronos online termini (otvara ih ambulanta u aplikaciji), prate se uživo
 function loadDays() {
   state.unsub?.(); state.unsub = null;
   const keys = upcomingDays(STRIP_DAYS);
-  const done = () => {
-    if (!state.date || !slotsFor(state.date).length) { state.date = keys.find(k => slotsFor(k).length) || null; state.slot = null; }
-    renderDays(); renderTimes(); updateSum();
-  };
-  if (DEMO) { state.appts = keys.flatMap(k => demoAppts(k).map(a => ({ ...a, date: k }))); return done(); }
   state.unsub = onSnapshot(
-    query(collection(db, 'appointments'), where('tenantId', '==', TENANT), where('date', 'in', keys)),
-    snap => { state.appts = snap.docs.map(x => x.data()); done(); },
+    query(collection(db, 'online_slots'), where('tenantId', '==', TENANT), where('status', '==', 'free')),
+    snap => {
+      state.slots = snap.docs.map(x => ({ id: x.id, ...x.data() }));
+      if (!state.date || !slotsFor(state.date).length) { state.date = keys.find(k => slotsFor(k).length) || null; state.slot = null; }
+      renderDays(); renderTimes(); updateSum(); showNextSlot();
+    },
     () => showClosed('Trenutno ne možemo da učitamo raspored.'));
 }
 
+// Budući termini dana; za isto vreme u više radilišta nudi se jedan (radilište sa manjim order)
 function slotsFor(key) {
-  return freeSlots({ rooms: state.rooms, appts: state.appts.filter(a => a.date === key), date: key, now: new Date(), endCap: DAY_END_CAP[isoDay(parseDate(key))] });
+  const now = new Date(), today = ymd(now);
+  const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const order = id => state.rooms.find(r => r.id === id)?.order ?? 99;
+  const seen = new Set();
+  return state.slots
+    .filter(s => s.date === key && (key > today || s.time_slot > hm))
+    .sort((a, b) => a.time_slot.localeCompare(b.time_slot) || order(a.room_id) - order(b.room_id))
+    .filter(s => !seen.has(s.time_slot) && seen.add(s.time_slot))
+    .map(s => ({ id: s.id, time: s.time_slot, roomId: s.room_id, duration: s.duration, serviceType: s.service_type || '' }));
 }
 
 const plural = n => n % 10 === 1 && n % 100 !== 11 ? 'termin' : 'termina';
@@ -336,7 +337,7 @@ function renderTimes() {
       el('h4', {}, name, el('span', { textContent: `${list.length} ${plural(list.length)}` })),
       el('div', { className: 'slot-list' }, ...list.map((s, i) => el('button', {
         type: 'button', className: 'slot', textContent: s.time, style: `animation-delay:${i * 0.02}s`,
-        ariaPressed: String(state.slot?.time === s.time && state.slot?.roomId === s.roomId),
+        ariaPressed: String(state.slot?.id === s.id),
         onclick: () => { state.slot = s; renderTimes(); updateSum(); },
       }))))] : [];
   }));
@@ -378,40 +379,35 @@ $('bk').addEventListener('submit', async e => {
   if (name.length < 3) { $('f-name').focus(); return showErr('Upišite ime i prezime.'); }
   if (!/^[+\d][\d\s/-]*$/.test(phone) || digits.length < 8 || digits.length > 15) { $('f-phone').focus(); return showErr('Upišite ispravan broj telefona, npr. 066 222 899.'); }
 
-  const { time, roomId, duration } = state.slot;
+  const { id, time, roomId, duration, serviceType } = state.slot;
   const svcName = service();
   const room = state.rooms.find(r => r.id === roomId);
+  // usluga sa sajta i napomena idu u napomenu termina (Chronos usluga ostaje ona sa online termina)
+  const note = [svcName, $('f-notes').value.trim()].filter(Boolean).join(' — ').slice(0, 500);
   $('submit').disabled = true; $('submit').textContent = 'Šaljem…';
   try {
-    if (DEMO) await new Promise(r => setTimeout(r, 700));
-    else {
-      // Ista provera kao Chronos addAppointment: neko je možda zauzeo termin u međuvremenu
-      const fresh = await getDocs(query(collection(db, 'appointments'),
-        where('tenantId', '==', TENANT), where('room_id', '==', roomId), where('date', '==', state.date)));
-      state.appts = [...state.appts.filter(a => !(a.room_id === roomId && a.date === state.date)), ...fresh.docs.map(x => x.data())];
-      if (!slotsFor(state.date).some(s => s.time === time && s.roomId === roomId)) {
-        state.slot = null; showPick(); renderDays(); renderTimes(); updateSum();
-        return showErr('Ovaj termin je upravo zauzet. Izaberite drugo vreme.');
-      }
-      const batch = writeBatch(db);
-      batch.set(doc(collection(db, 'appointments')), {
-        tenantId: TENANT, room_id: roomId, doctor_id: '', date: state.date, time_slot: time, duration,
-        patient_name: name, patient_phone: phone, notes: $('f-notes').value.trim(),
-        service_type: svcName, created_by: 'public_client', color: '0xFF3B82F6',
-        participants: [], no_show: false, arrived: false, is_group: false,
-      });
-      // SMS red za lokalni gateway, isti tekstovi kao u Chronos aplikaciji
-      if (state.tenant.smsEnabled === true) {
-        const tName = state.tenant.name || 'Chronos';
-        const svc = svcName !== 'Terapija' ? ` za ${svcName}` : '';
-        const sms = (to, text) => batch.set(doc(collection(db, 'sms_messages')),
-          { tenantId: TENANT, phone: to.replace(/[^\d+]/g, ''), text, status: 'pending', createdAt: serverTimestamp() });
-        if (room?.smsEnabled !== false) sms(phone, `Poštovani, Vaš termin${svc} je zakazan za ${smsDate(state.date)} u ${time}h. Vidimo se!\n${tName}`);
-        const owner = (state.tenant.notifyPhone || '').trim();
-        if (owner) sms(owner, `Novo online zakazivanje: ${name}, ${phone}, ${smsDate(state.date)} u ${time}h.`);
-      }
-      await batch.commit();
+    // Isto kao Chronos widget: u jednom upisu online termin postaje zauzet i nastaje zakazivanje (pravila odbiju ako je već zauzet)
+    const apptRef = doc(collection(db, 'appointments'));
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'online_slots', id), { status: 'booked', appointment_id: apptRef.id });
+    batch.set(apptRef, {
+      tenantId: TENANT, room_id: roomId, doctor_id: '', date: state.date, time_slot: time, duration,
+      patient_name: name, patient_phone: phone, notes: note === '[BLOKIRANO]' ? '' : note,
+      service_type: serviceType, created_by: 'public_client', online_slot_id: id,
+      participants: [], no_show: false, arrived: false, is_group: false,
+    });
+    // SMS red za lokalni gateway, isti tekstovi kao u Chronos aplikaciji
+    if (state.tenant.smsEnabled === true) {
+      const tName = state.tenant.name || 'Chronos';
+      const svc = svcName !== 'Terapija' ? ` za ${svcName}` : '';
+      const sms = (to, text) => batch.set(doc(collection(db, 'sms_messages')),
+        { tenantId: TENANT, phone: to.replace(/[^\d+]/g, ''), text, status: 'pending', appointment_id: apptRef.id, createdAt: serverTimestamp() });
+      if (room?.smsEnabled !== false) sms(phone, `Poštovani, Vaš termin${svc} je zakazan za ${smsDate(state.date)} u ${time}h. Vidimo se!
+${tName}`);
+      const owner = (state.tenant.notifyPhone || '').trim();
+      if (owner) sms(owner, `Novo online zakazivanje: ${name}, ${phone}, ${smsDate(state.date)} u ${time}h.`);
     }
+    await batch.commit();
     $('done-dl').replaceChildren(
       el('dt', { textContent: 'Kada' }), el('dd', { textContent: `${human(state.date)} u ${time}` }),
       el('dt', { textContent: 'Usluga' }), el('dd', { textContent: svcName }),
@@ -419,7 +415,10 @@ $('bk').addEventListener('submit', async e => {
     $('bk-form-wrap').hidden = true; $('done').hidden = false; $('done').focus();
   } catch (err) {
     console.error(err);
-    showErr(`Zakazivanje nije uspelo. Pokušajte ponovo ili pozovite ${PHONE}.`);
+    if (err.code === 'permission-denied') { // najčešće: neko je upravo uzeo isti termin
+      state.slot = null; showPick(); renderDays(); renderTimes(); updateSum();
+      showErr('Ovaj termin je upravo zauzet. Izaberite drugo vreme.');
+    } else showErr(`Zakazivanje nije uspelo. Pokušajte ponovo ili pozovite ${PHONE}.`);
   } finally {
     $('submit').textContent = 'Potvrdi termin'; $('submit').disabled = false;
   }
@@ -455,39 +454,23 @@ const onScroll = () => {
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
 // "Prvi slobodan termin" u traci: prvi dan koji ima slobodno vreme
-async function showNextSlot(days) {
+function showNextSlot() {
   const today = ymd(new Date()), tomorrow = ymd(new Date(Date.now() + 864e5));
-  for (const k of days) {
-    const appts = DEMO ? demoAppts(k)
-      : (await getDocs(query(collection(db, 'appointments'), where('tenantId', '==', TENANT), where('date', '==', k)))).docs.map(x => x.data());
-    const s = freeSlots({ rooms: state.rooms, appts, date: k, now: new Date(), endCap: DAY_END_CAP[isoDay(parseDate(k))] })[0];
-    if (s) { $('next-slot').textContent = `${k === today ? 'Danas' : k === tomorrow ? 'Sutra' : human(k)} u ${s.time}`; return; }
-  }
-  $('next-slot').textContent = `Pozovite ${PHONE}`;
+  const k = upcomingDays(STRIP_DAYS).find(d => slotsFor(d).length);
+  $('next-slot').textContent = k ? `${k === today ? 'Danas' : k === tomorrow ? 'Sutra' : human(k)} u ${slotsFor(k)[0].time}` : `Pozovite ${PHONE}`;
 }
 
 // Start: radnja, radilišta, usluge
-if (DEMO) {
-  state.rooms = DEMO_ROOMS;
-  renderServices(DEFAULT_SERVICES);
-  loadDays();
-  showNextSlot(upcomingDays());
-} else try {
-  const [tSnap, rSnap, sSnap] = await Promise.all([
+try {
+  const [tSnap, rSnap] = await Promise.all([
     getDoc(doc(db, 'tenants', TENANT)),
     getDocs(query(collection(db, 'rooms'), where('tenantId', '==', TENANT))),
-    getDocs(query(collection(db, 'service_types'), where('tenantId', '==', TENANT))),
   ]);
   state.tenant = tSnap.data() || {};
   state.rooms = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-  const svcNames = sSnap.docs.map(d => d.data().name).filter(Boolean);
-  renderServices(svcNames.length ? svcNames : DEFAULT_SERVICES);
-  if (!tSnap.exists() || state.tenant.bookingType !== 'open') { showClosed('Online zakazivanje trenutno nije uključeno.'); $('next-slot').textContent = PHONE; }
-  else if (!state.rooms.length) { showClosed('Raspored još nije podešen.'); $('next-slot').textContent = PHONE; }
-  else {
-    loadDays();
-    showNextSlot(upcomingDays()).catch(() => { $('next-slot').textContent = PHONE; });
-  }
+  renderServices(DEFAULT_SERVICES); // spisak sa sajta, izbor ide u napomenu termina
+  if (!tSnap.exists()) { showClosed('Online zakazivanje trenutno nije uključeno.'); $('next-slot').textContent = PHONE; }
+  else loadDays();
 } catch (err) {
   console.error(err);
   showClosed('Trenutno ne možemo da učitamo raspored.');
